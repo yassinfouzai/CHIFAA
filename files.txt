@@ -1,0 +1,48 @@
+# 1. Authentication, users, consent
+service/AuthService.java
+service/IdentityService.java
+service/UserService.java
+service/ConsentService.java
+service/StaffAuthService.java
+service/StaffService.java
+
+# 2. Patient health data
+service/HealthProfileService.java
+service/HealthProfileTreatmentService.java
+service/HealthCheckinService.java
+service/CheckinSideEffectService.java
+
+# 3. Medical library and content management
+service/KBItemService.java
+service/ContentManagementService.java
+
+# 4. Conversational companion and safety
+service/ChatSessionService.java
+service/MessageService.java
+service/ChatService.java
+service/SafetyEventService.java
+
+# 5. Service directory
+service/OrganisationService.java
+service/OrganisationManagementService.java
+service/OrganisationLanguageService.java
+
+# 6. Patient data rights and auditing
+service/DataRequestService.java
+service/DataExportService.java
+service/DataDeletionService.java
+service/AccessLogService.java
+
+# 7. Optional modules
+service/GameModuleService.java
+service/GameAttemptService.java
+service/SurveyService.java
+service/SurveyUnmetNeedService.java
+service/SurveySupportSourceService.java
+
+# 8. Security and shared support
+service/JwtService.java
+service/CustomUserDetailsService.java
+service/EncryptionService.java
+service/PhoneHashService.java
+service/AccessControlService.java

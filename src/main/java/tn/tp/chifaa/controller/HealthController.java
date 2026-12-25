@@ -11,6 +11,7 @@ import tn.tp.chifaa.entity.HealthProfile;
 import tn.tp.chifaa.service.*;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -154,19 +155,18 @@ public class HealthController {
     }
 
     private Map<String, Object> profile(HealthProfile profile) {
-        return Map.of(
-                "userPid", profile.getUserPid(),
-                "cancerType", value(profile.getCancerType()),
-                "carePhase", value(profile.getCarePhase()),
-                "diagnosisPeriodBand", value(profile.getDiagnosisPeriodBand()),
-                "diagnosisYear", profile.getDiagnosisYear() == null
-                        ? 0 : profile.getDiagnosisYear(),
-                "facilityType", value(profile.getFacilityType()),
-                "fertilityInfoInterest",
-                profile.getFertilityInfoInterest() != null
-                        && profile.getFertilityInfoInterest(),
-                "healthConsentVersion", profile.getHealthConsentVersion(),
-                "updatedAt", profile.getUpdatedAt());
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("userPid", profile.getUserPid());
+        response.put("cancerType", value(profile.getCancerType()));
+        response.put("carePhase", value(profile.getCarePhase()));
+        response.put("diagnosisPeriodBand", value(profile.getDiagnosisPeriodBand()));
+        response.put("diagnosisYear", profile.getDiagnosisYear() == null
+                ? 0 : profile.getDiagnosisYear());
+        response.put("facilityType", value(profile.getFacilityType()));
+        response.put("fertilityInfoInterest", profile.getFertilityInfoInterest());
+        response.put("healthConsentVersion", profile.getHealthConsentVersion());
+        response.put("updatedAt", profile.getUpdatedAt());
+        return response;
     }
 
     private Map<String, Object> checkin(HealthCheckin checkin) {

@@ -11,12 +11,23 @@ import tn.tp.chifaa.repository.HealthProfileRepository;
 import tn.tp.chifaa.repository.HealthProfileTreatmentRepository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class HealthProfileTreatmentService {
+
+    private static final Set<String> ALLOWED_TREATMENT_TYPES = Set.of(
+            "Surgery",
+            "Reconstruction",
+            "Chemotherapy",
+            "Radiotherapy",
+            "Hormone therapy",
+            "Targeted therapy",
+            "Immunotherapy",
+            "Prefer not to say");
 
     private final HealthProfileTreatmentRepository treatmentRepository;
     private final HealthProfileRepository healthProfileRepository;
@@ -36,8 +47,10 @@ public class HealthProfileTreatmentService {
 
         verifyHealthConsent(userPid);
 
-        if (treatmentType == null || treatmentType.isBlank()
-                || treatmentType.length() > 20) {
+        String normalizedTreatmentType = treatmentType == null
+                ? null : treatmentType.trim();
+        if (normalizedTreatmentType == null
+                || !ALLOWED_TREATMENT_TYPES.contains(normalizedTreatmentType)) {
             throw new IllegalArgumentException(
                     "Invalid treatment type"
             );
@@ -49,7 +62,7 @@ public class HealthProfileTreatmentService {
                 );
 
         HealthProfileTreatmentId id =
-                new HealthProfileTreatmentId(userPid, treatmentType);
+                new HealthProfileTreatmentId(userPid, normalizedTreatmentType);
 
         if (treatmentRepository.existsById(id)) {
             throw new IllegalStateException(

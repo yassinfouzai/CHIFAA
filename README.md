@@ -17,22 +17,35 @@ psql -U postgres -d chifaa_db -f database\chifaa_schema.sql
 The application uses Hibernate `validate`; it checks the schema but does not create or migrate tables.
 For an existing database created from the earlier project schema, apply `database\migrations\V2__staff_mfa_secret.sql` before starting the updated backend.
 
+## Synthetic demo dataset
+
+After applying the schema, load the repeatable synthetic dataset:
+
+```powershell
+psql -U postgres -d chifaa_db -f database\seed_demo_dataset.sql
+```
+
+The script seeds 200 pseudonymous users, 50 explicitly fictional **draft** content placeholders, 30 clearly labeled fictional services, 500 fictional chat messages, and the supporting consent, health-profile, check-in, session, and language rows. It contains no identities, phone numbers, real service contacts, or clinically approved content. Do not use this dataset to represent real patients or as medical information.
+
+The SQL uses deterministic IDs and can be re-run safely. Its transaction verifies that all required seeded row counts exist before committing. Seeded users have no `identities` row because portable SQL cannot encrypt their phone numbers using the private, environment-specific application keys. Create test login accounts through the registration API using the configured simulated SMS code.
+
 ## Configuration and run
 
 Set the connection settings, a private Base64-encoded 32-byte JWT key, a separate 32-byte AES key, and a separate HMAC key of at least 32 bytes before starting the application. Do not commit credentials or keys.
 
-```powershell
-$env:DB_URL = "jdbc:postgresql://localhost:5432/chifaa_db"
-$env:DB_USERNAME = "postgres"
-$env:DB_PASSWORD = "mustard"
-$env:CHIFAA_JWT_SECRET = "<your Base64-encoded 32-byte key>"
-$env:CHIFAA_ENCRYPTION_KEY = "<your separate Base64-encoded 32-byte key>"
-$env:CHIFAA_PHONE_HASH_KEY = "<your separate Base64-encoded HMAC key>"
-$env:CHIFAA_SMS_SIMULATED_CODE = "123456"
-$env:CHIFAA_DISTRESS_KEYWORDS = "<comma-separated keywords supplied by CHIFAA>"
-$env:CHIFAA_SAFETY_RESOURCES = "<safety instructions/resources supplied by CHIFAA>"
-$env:CHIFAA_JWT_EXPIRATION_MS = "3600000"
-.\mvnw.cmd spring-boot:run
+```cmd
+set DB_URL=jdbc:postgresql://localhost:5432/chifaa_db
+set DB_USERNAME=postgres
+set DB_PASSWORD=mustard
+set CHIFAA_JWT_SECRET=rt0deOHK7y1qTIyTW6zJ8V5Xlr7PW+xjGIFKyp5tqdY=
+set CHIFAA_ENCRYPTION_KEY=/a07RG2DHp+/U8deynVGaxnHXXza8gmZTd3J97FnLKE=
+set CHIFAA_PHONE_HASH_KEY=YsNZwmwDlM1QU9JUXah3goPOAEtcJK/b4ICsLSk3YJs=
+set CHIFAA_SMS_SIMULATED_CODE=123456
+set CHIFAA_DISTRESS_KEYWORDS=testdistress
+set CHIFAA_SAFETY_RESOURCES=PLACEHOLDER - resources to be supplied by the CHIFAA team
+set CHIFAA_JWT_EXPIRATION_MS=3600000
+set CHIFAA_SSL_PASSWORD=changeit
+mvnw.cmd spring-boot:run
 ```
 
 Run the backend unit tests that do not require a live PostgreSQL connection with:
@@ -56,6 +69,6 @@ The SMS code is intentionally simulated and supplied with `CHIFAA_SMS_SIMULATED_
 
 ## Current implementation limits
 
-The simulated SMS challenge and TOTP challenge are stored in process memory, so use a single backend instance; production deployment should use a shared short-lived challenge store and a real SMS provider. HTTPS must be configured at deployment (for example, at a TLS-terminating reverse proxy). The app still needs end-to-end/mobile UI integration and a database-backed integration test run.
+The simulated SMS challenge and TOTP challenge are stored in process memory, so use a single backend instance; production deployment should use a shared short-lived challenge store and a real SMS provider. HTTPS must be configured at deployment (for example, at a TLS-terminating reverse proxy). The Android client now has M2–M7 UI/API integration; end-to-end mobile/server and database-backed integration tests still need to be run against a configured deployment.
 
 The brief references catalogue codes AT-007, AT-022, AT-032, AT-044, and AT-073 without providing their allowed values. The schema leaves those value sets open rather than inventing catalogue entries; add the official values and corresponding validation when the catalogue is available.

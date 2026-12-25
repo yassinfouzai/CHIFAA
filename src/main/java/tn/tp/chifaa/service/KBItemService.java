@@ -9,6 +9,7 @@ import tn.tp.chifaa.repository.KBItemRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -43,7 +44,7 @@ public class KBItemService {
         return kbItemRepository.searchApprovedContent(
                 LocalDate.now(),
                 normalize(language),
-                normalize(topic),
+                normalizeLower(topic),
                 normalize(keyword)
         );
     }
@@ -75,5 +76,10 @@ public class KBItemService {
         return value == null || value.isBlank()
                 ? null
                 : value.trim();
+    }
+
+    private String normalizeLower(String value) {
+        String normalized = normalize(value);
+        return normalized == null ? null : normalized.toLowerCase(Locale.ROOT);
     }
 }

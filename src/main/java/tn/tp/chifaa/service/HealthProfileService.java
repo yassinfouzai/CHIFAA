@@ -46,9 +46,19 @@ public class HealthProfileService {
                         new IllegalArgumentException("User not found")
                 );
 
-        healthProfile.setUser(user);
+        HealthProfile profile = healthProfileRepository.findById(userPid)
+                .orElse(healthProfile);
+        profile.setUserPid(userPid);
+        profile.setUser(user);
+        profile.setCancerType(healthProfile.getCancerType());
+        profile.setCarePhase(healthProfile.getCarePhase());
+        profile.setDiagnosisPeriodBand(healthProfile.getDiagnosisPeriodBand());
+        profile.setDiagnosisYear(healthProfile.getDiagnosisYear());
+        profile.setFacilityType(healthProfile.getFacilityType());
+        profile.setFertilityInfoInterest(healthProfile.getFertilityInfoInterest());
+        profile.setHealthConsentVersion(healthProfile.getHealthConsentVersion());
 
-        return healthProfileRepository.save(healthProfile);
+        return healthProfileRepository.save(profile);
     }
 
     public void deleteHealthProfile(UUID userPid) {

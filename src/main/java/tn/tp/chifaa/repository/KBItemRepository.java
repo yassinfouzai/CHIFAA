@@ -17,7 +17,7 @@ public interface KBItemRepository extends JpaRepository<KBItem, String> {
         WHERE k.approvalStatus = 'Clinically approved'
         AND (k.expiryDate IS NULL OR k.expiryDate >= :today)
         AND (:language IS NULL OR k.language = :language)
-        AND (:topic IS NULL OR LOWER(k.topic) = LOWER(:topic))
+        AND (:topic IS NULL OR LOWER(k.topic) = :topic)
         AND (
             :keyword IS NULL
             OR LOWER(k.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
